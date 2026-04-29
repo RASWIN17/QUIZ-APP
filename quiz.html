@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Liquid Glass Quiz</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: linear-gradient(270deg, #4facfe, #00f2fe, #a18cd1, #ff9a9e);
+    background-size: 800% 800%;
+    animation: bgShift 12s ease infinite;
+}
+
+@keyframes bgShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.container {
+    width: 90%;
+    max-width: 600px;
+    padding: 35px;
+    border-radius: 25px;
+
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(25px);
+    border: 1px solid rgba(255,255,255,0.25);
+
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.25),
+        inset 0 1px 10px rgba(255,255,255,0.15);
+
+    text-align: center;
+    color: white;
+}
+
+h1 {
+    margin-bottom: 20px;
+}
+
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+/* ✅ INPUT FIELD WITH SHADOW (UPDATED ONLY HERE) */
+select {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.3);
+
+    background: rgba(255,255,255,0.15);
+    color: #ffffff;
+
+    font-weight: 600;
+
+    backdrop-filter: blur(10px);
+    cursor: pointer;
+    outline: none;
+
+    transition: 0.3s;
+
+    /* ✨ NEW DEPTH SHADOW */
+    box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+}
+
+select option {
+    color: #000;
+}
+
+select:hover {
+    transform: scale(1.03);
+    background: rgba(255,255,255,0.25);
+}
+
+/* Buttons */
+button {
+    padding: 14px 20px;
+    margin: 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.25);
+
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-weight: 600;
+
+    backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: all 0.25s ease;
+
+    box-shadow:
+        0 10px 20px rgba(0, 0, 0, 0.35),
+        0 4px 10px rgba(0, 0, 0, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+button:hover {
+    transform: translateY(-4px) scale(1.04);
+
+    box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.45),
+        0 6px 14px rgba(0, 0, 0, 0.25),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+button:active {
+    transform: translateY(1px) scale(0.98);
+
+    box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.3),
+        inset 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+#startBtn {
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+}
+
+#nextBtn {
+    background: linear-gradient(135deg, #ff9966, #ff5e62);
+    padding: 14px 38px;
+}
+
+#nextBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+#answers button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    color: #0b1b2b;
+    font-weight: 600;
+}
+
+.correct {
+    background: linear-gradient(135deg, #00ff99, #00cc66) !important;
+}
+
+.wrong {
+    background: linear-gradient(135deg, #ff4d4d, #cc0000) !important;
+}
+
+.hidden {
+    display: none;
+}
+
+#qIndicator {
+    margin: 10px 0;
+    font-size: 18px;
+    opacity: 0.9;
+}
+
+#score {
+    margin-top: 20px;
+    font-size: 22px;
+}
+
+.fade-out {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s ease;
+}
+
+.fade-in {
+    opacity: 1;
+    transform: translateY(0);
+    transition: all 0.25s ease;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>✨ Quiz App</h1>
+
+    <div id="home">
+        <div class="controls">
+            <select id="category">
+                <option value="9">General Knowledge</option>
+                <option value="19">Mathematics</option>
+                <option value="17">Science</option>
+                <option value="23">History</option>
+                <option value="22">Geography</option>
+                <option value="21">Sports</option>
+                <option value="11">Movies</option>
+            </select>
+
+            <select id="amount">
+                <option value="5">5 Questions</option>
+                <option value="10">10 Questions</option>
+                <option value="20">20 Questions</option>
+            </select>
+        </div>
+
+        <button id="startBtn" onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <div id="quiz-box" class="hidden fade-in">
+
+        <div id="qIndicator"></div>
+        <h2 id="question"></h2>
+        <div id="answers"></div>
+
+        <button id="nextBtn" onclick="nextQuestion()" disabled>Next</button>
+    </div>
+
+    <div id="score"></div>
+</div>
+
+<script>
+
+/* NO LOGIC CHANGES */
+
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+let isAnswered = false;
+
+function decodeHTML(html) {
+    let txt = document.createElement("textarea");
+    txt.innerHTML = html;
+    return txt.value;
+}
+
+function startQuiz() {
+    const category = document.getElementById("category").value;
+    const amount = document.getElementById("amount").value;
+
+    fetch(`https://opentdb.com/api.php?amount=${amount}&category=${category}&type=multiple`)
+        .then(res => res.json())
+        .then(data => {
+            questions = data.results;
+            currentIndex = 0;
+            score = 0;
+
+            document.getElementById("score").innerText = "";
+            document.getElementById("home").classList.add("hidden");
+            document.getElementById("quiz-box").classList.remove("hidden");
+
+            showQuestion();
+        });
+}
+
+function showQuestion() {
+    answered = false;
+    isAnswered = false;
+
+    document.getElementById("nextBtn").disabled = true;
+
+    let box = document.getElementById("quiz-box");
+    box.classList.add("fade-out");
+
+    setTimeout(() => {
+
+        let q = questions[currentIndex];
+
+        document.getElementById("qIndicator").innerText =
+            `Question ${currentIndex + 1} / ${questions.length}`;
+
+        document.getElementById("question").innerHTML = decodeHTML(q.question);
+
+        let answers = [...q.incorrect_answers, q.correct_answer];
+        answers.sort(() => Math.random() - 0.5);
+
+        let html = "";
+        answers.forEach(ans => {
+            html += `<button onclick="checkAnswer(this, '${ans.replace(/'/g, "\\'")}')">
+                        ${decodeHTML(ans)}
+                     </button>`;
+        });
+
+        document.getElementById("answers").innerHTML = html;
+
+        box.classList.remove("fade-out");
+        box.classList.add("fade-in");
+
+    }, 200);
+}
+
+function checkAnswer(btn, answer) {
+    if (answered) return;
+
+    answered = true;
+    isAnswered = true;
+
+    document.getElementById("nextBtn").disabled = false;
+
+    let correct = questions[currentIndex].correct_answer;
+    let buttons = document.querySelectorAll("#answers button");
+
+    buttons.forEach(b => {
+        if (b.innerText === decodeHTML(correct)) {
+            b.classList.add("correct");
+        }
+    });
+
+    if (answer === correct) {
+        score++;
+        btn.classList.add("correct");
+    } else {
+        btn.classList.add("wrong");
+    }
+}
+
+function nextQuestion() {
+    if (!isAnswered) return;
+
+    currentIndex++;
+
+    if (currentIndex < questions.length) {
+        showQuestion();
+    } else {
+        document.getElementById("quiz-box").classList.add("hidden");
+        document.getElementById("home").classList.remove("hidden");
+
+        document.getElementById("score").innerText =
+            `🏆 Score: ${score}/${questions.length}`;
+    }
+}
+
+</script>
+
+</body>
+</html>
